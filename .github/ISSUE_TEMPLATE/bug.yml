@@ -1,0 +1,12 @@
+name: Bug report
+description: Report a redacted problem
+body:
+  - type: markdown
+    attributes:
+      value: "Do NOT include openid, card ID, account name, phone number, balance, micro-hall URL, token, JWT, capture, or unredacted screenshots."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Redacted description and add-on version
+    validations:
+      required: true

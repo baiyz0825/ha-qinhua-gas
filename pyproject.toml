@@ -1,0 +1,22 @@
+[project]
+name = "qhgas-addon"
+version = "0.1.0"
+description = "Read-only Home Assistant add-on for a Qinhua Gas account"
+requires-python = ">=3.12"
+dependencies = ["aiohttp>=3.10", "cryptography>=43", "paho-mqtt>=2.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.3", "pytest-asyncio>=0.24", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "E701", "E702"]
