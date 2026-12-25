@@ -1,0 +1,24 @@
+name: Qinhua Gas (read-only)
+slug: qhgas
+version: "0.1.0"
+description: Read-only Qinhua Gas account monitor with MQTT Discovery
+url: https://github.com/baiyz0825/ha-qinhua-gas
+arch: [amd64, aarch64]
+init: false
+ingress: true
+panel_icon: mdi:gas-meter
+panel_title: 秦华燃气
+ports:
+  8899/tcp: 8899
+ports_description:
+  8899/tcp: Temporary iPhone HTTP proxy; closes immediately after authorization or timeout
+services:
+  - mqtt:want
+homeassistant_api: true
+options:
+  openid: ""
+  poll_minutes: 60
+schema:
+  openid: password?
+  poll_minutes: "int(30,1440)"
+image: ghcr.io/baiyz0825/{arch}-addon-qhgas
