@@ -29,7 +29,7 @@ class QhgasClient:
         self.auth_session: AuthSession | None = None
 
     async def __aenter__(self) -> QhgasClient:
-        self._http = self._http or aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25))
+        self._http = self._http or aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=45))
         return self
 
     async def __aexit__(self, *_: object) -> None:
@@ -46,9 +46,16 @@ class QhgasClient:
         body = {"openid": self.openid, "timestamp": int(time.time() * 1000)}
         headers = {"User-Agent": UA, "Origin": self.base_url, "Referer": f"{self.base_url}/index.html", "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/json"}
         async with self.http.post(f"{self.base_url}/rs/auth", json=body, headers=headers) as response:
-            data = await response.json(content_type=None)
+            if response.status in (401, 403):
+                raise AuthenticationError(f"authorization failed: HTTP {response.status}")
+            if response.status >= 400:
+                raise RuntimeError(f"auth request failed: HTTP {response.status}")
+            try:
+                data = await response.json(content_type=None)
+            except (aiohttp.ContentTypeError, ValueError) as exc:
+                raise RuntimeError("invalid auth response payload") from exc
         session = data.get("session", {}) if isinstance(data, dict) else {}
-        if response.status != 200 or not data.get("success") or not data.get("token") or not session.get("publicKey"):
+        if not isinstance(data, dict) or not data.get("success") or not data.get("token") or not isinstance(session, dict) or not session.get("publicKey"):
             raise AuthenticationError("authorization failed")
         self.auth_session = AuthSession(self.openid, str(data["token"]), str(session["publicKey"]))
         return self.auth_session
@@ -65,7 +72,7 @@ class QhgasClient:
             try:
                 async with self.http.post(f"{self.base_url}{path}", json={"encrypted": encrypted}, headers=request_headers(self.auth_session, path, key)) as response:
                     raw = await response.text()
-                    if response.status == 401:
+                    if response.status in (401, 403):
                         raise AuthenticationError("service returned 401")
                     if response.status >= 400:
                         raise RuntimeError(f"read request failed: HTTP {response.status}")
@@ -116,6 +123,8 @@ async def with_backoff(action: Callable[[], Awaitable[Any]], attempts: int = 3) 
     for index in range(attempts):
         try:
             return await action()
+        except AuthenticationError:
+            raise
         except Exception:
             if index == attempts - 1:
                 raise

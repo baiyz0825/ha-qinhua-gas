@@ -20,8 +20,6 @@ options:
   openid: ""
   poll_minutes: 60
 schema:
-  openid: str?
+  openid: password?
   poll_minutes: "int(30,1440)"
 image: ghcr.io/baiyz0825/{arch}-addon-qhgas
-map:
-  - addon_config:rw
