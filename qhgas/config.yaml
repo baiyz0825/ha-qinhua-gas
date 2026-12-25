@@ -6,7 +6,6 @@ url: https://github.com/baiyz0825/ha-qinhua-gas
 arch: [amd64, aarch64]
 init: false
 ingress: true
-ingress_port: 8099
 panel_icon: mdi:gas-meter
 panel_title: 秦华燃气
 ports:
